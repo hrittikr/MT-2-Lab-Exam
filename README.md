@@ -1,49 +1,65 @@
-# MT2-LabExam
+# MT2-LABEXAM
 
-A small Express API and MongoDB shell exercise for an MT2 lab exam.
+An event management API built with Express, plus MongoDB queries for the MT2 lab exercise.
 
-## Prerequisites
+> The Set G PDF containing the exact six initial MongoDB event records was not provided. The six records in `events.mongodb.js` are examples; replace them with the PDF data before using them as the final assignment seed.
+
+## Requirements
 
 - Node.js 18 or newer
-- MongoDB or `mongosh` for the database exercise
+- MongoDB and `mongosh` for the database exercise
 
-## Run the Express app
+## Installation and server
 
 ```powershell
 npm install
-npm start
+node expressApp.js
 ```
 
-The API is available at `http://localhost:3000`.
-
-## API endpoints
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/` | API information |
-| GET | `/api/events` | List events |
-| GET | `/api/events/:id` | Get one event |
-| POST | `/api/events` | Create an event |
-| DELETE | `/api/events/:id` | Delete an event |
-
-Example create request:
+The server starts at `http://localhost:3000`. To run the automated API checks:
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri "http://localhost:3000/api/events" `
-  -ContentType "application/json" `
-  -Body '{"title":"Viva","date":"2026-12-31","location":"Room 101"}'
+npm test
 ```
 
-## Run MongoDB script
+## API routes
 
-Start `mongosh`, then run:
+| Method | Route | Description |
+| --- | --- | --- |
+| GET | `/` | Welcome HTML page |
+| GET | `/rules` | Three event rules |
+| GET | `/events` | List all events |
+| GET | `/events/:id` | Find an event by ID |
+| POST | `/events` | Add an event; provide all fields including a unique ID |
+| PUT | `/events/:id` | Replace event details (name, club, category, fee, seatsLeft) |
+| DELETE | `/events/:id` | Delete an event |
+| POST | `/events/:id/register` | Register for an event and reduce seats by one |
+
+Event fields are `id`, `name`, `club`, `category`, `fee`, and `seatsLeft`. The API returns `400` for invalid event data, invalid JSON, or registration when seats are full; `404` for missing events/routes; and `409` for duplicate IDs.
+
+Example POST body:
+
+```json
+{
+  "id": 4,
+  "name": "Poster Making",
+  "club": "Art Club",
+  "category": "Cultural",
+  "fee": 80,
+  "seatsLeft": 25
+}
+```
+
+## MongoDB exercise
+
+Start `mongosh` connected to your MongoDB server, then run:
 
 ```javascript
 load("events.mongodb.js")
 ```
 
-The script creates an `mt2_lab` database, adds an `events` collection, and prints the stored records.
+The script selects `eventsDB`, inserts six initial records, and runs Q5–Q9 in order. Run it once against an empty `eventsDB.events` collection. Replace its example seed records with the six exact Set G PDF records first.
 
 ## Screenshots
 
-Place terminal, browser, and MongoDB screenshots in the `screenshots/` folder.
+Save screenshots of the server, browser pages, Postman success/error requests, and MongoDB Q5–Q9 output in `screenshots/`. No evidence screenshots are included yet; capture them from your own running server, Postman, and MongoDB session.
