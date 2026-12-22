@@ -13,11 +13,13 @@ test("event API supports required routes and validation", async () => {
 
     const home = await fetch(`${baseUrl}/`);
     assert.equal(home.status, 200);
-    assert.match(await home.text(), /Welcome to MT2 Event Manager/);
+    assert.match(await home.text(), /Welcome to the college fest/);
 
     const rules = await fetch(`${baseUrl}/rules`);
     assert.equal(rules.status, 200);
-    assert.match(await rules.text(), /Event Rules/);
+    const rulesHtml = await rules.text();
+    assert.match(rulesHtml, /<ul>/);
+    assert.match(rulesHtml, /Event Rules/);
 
     const list = await fetch(`${baseUrl}/events`);
     const initialEvents = await list.json();
@@ -27,6 +29,10 @@ test("event API supports required routes and validation", async () => {
 
     const existing = await fetch(`${baseUrl}/events/1`);
     assert.equal(existing.status, 200);
+
+    const missingEvent = await fetch(`${baseUrl}/events/999`);
+    assert.equal(missingEvent.status, 404);
+    assert.deepEqual(await missingEvent.json(), { message: "Event not found" });
 
     const missingFields = await fetch(`${baseUrl}/events`, {
       method: "POST",
@@ -76,12 +82,15 @@ test("event API supports required routes and validation", async () => {
       }),
     });
     assert.equal(created.status, 201);
+    const createdBody = await created.json();
+    assert.equal(createdBody.message, "Event added successfully");
+    assert.equal(createdBody.event.id, 99);
 
     const registration = await fetch(`${baseUrl}/events/99/register`, {
       method: "POST",
     });
     assert.equal(registration.status, 200);
-    assert.equal((await registration.json()).seatsLeft, 0);
+    assert.equal((await registration.json()).event.seatsLeft, 0);
 
     const fullRegistration = await fetch(`${baseUrl}/events/99/register`, {
       method: "POST",
@@ -92,6 +101,7 @@ test("event API supports required routes and validation", async () => {
       method: "PUT",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
+        id: 100,
         name: "Poster Design",
         club: "Art Club",
         category: "Cultural",
@@ -100,15 +110,19 @@ test("event API supports required routes and validation", async () => {
       }),
     });
     assert.equal(updated.status, 200);
-    assert.equal((await updated.json()).name, "Poster Design");
+    const updatedBody = await updated.json();
+    assert.equal(updatedBody.message, "Event updated successfully");
+    assert.equal(updatedBody.event.name, "Poster Design");
+    assert.equal(updatedBody.event.id, 99);
 
     const deleted = await fetch(`${baseUrl}/events/99`, {
       method: "DELETE",
     });
     assert.equal(deleted.status, 200);
+    assert.equal((await deleted.json()).message, "Event deleted successfully");
 
-    const missingEvent = await fetch(`${baseUrl}/events/99`);
-    assert.equal(missingEvent.status, 404);
+    const deletedEvent = await fetch(`${baseUrl}/events/99`);
+    assert.equal(deletedEvent.status, 404);
 
     const unknownRoute = await fetch(`${baseUrl}/not-a-route`);
     assert.equal(unknownRoute.status, 404);
@@ -119,7 +133,7 @@ test("event API supports required routes and validation", async () => {
       body: "{",
     });
     assert.equal(invalidJson.status, 400);
-    assert.deepEqual(await invalidJson.json(), { error: "Invalid JSON" });
+    assert.deepEqual(await invalidJson.json(), { message: "Invalid JSON" });
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

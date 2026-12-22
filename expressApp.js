@@ -90,7 +90,7 @@ app.get("/", (request, response) => {
   <body>
     <main>
       <h1>Welcome to MT2 Event Manager</h1>
-      <p>Explore campus events and manage your registrations.</p>
+      <p>Welcome to the college fest! Explore events and register for your favorites.</p>
       <nav><a href="/rules">Event rules</a> | <a href="/events">View events</a></nav>
     </main>
   </body>
@@ -103,11 +103,11 @@ app.get("/rules", (request, response) => {
   <head><meta charset="utf-8"><title>Event Rules</title></head>
   <body>
     <h1>Event Rules</h1>
-    <ol>
+    <ul>
       <li>Register only when seats are available.</li>
       <li>Pay the listed event fee during registration.</li>
       <li>Provide accurate details when adding or updating an event.</li>
-    </ol>
+    </ul>
     <a href="/">Home</a>
   </body>
 </html>`);
@@ -121,7 +121,7 @@ app.get("/events/:id", (request, response) => {
   const event = findEvent(request.params.id);
 
   if (!event) {
-    return response.status(404).json({ error: "Event not found" });
+    return response.status(404).json({ message: "Event not found" });
   }
 
   response.json(event);
@@ -131,11 +131,11 @@ app.post("/events", (request, response) => {
   const validationError = validateEvent(request.body);
 
   if (validationError) {
-    return response.status(400).json({ error: validationError });
+    return response.status(400).json({ message: validationError });
   }
 
   if (findEvent(request.body.id)) {
-    return response.status(409).json({ error: "Event ID already exists" });
+    return response.status(409).json({ message: "Event ID already exists" });
   }
 
   const event = {
@@ -148,20 +148,23 @@ app.post("/events", (request, response) => {
   };
 
   events.push(event);
-  response.status(201).json(event);
+  response.status(201).json({
+    message: "Event added successfully",
+    event,
+  });
 });
 
 app.put("/events/:id", (request, response) => {
   const event = findEvent(request.params.id);
 
   if (!event) {
-    return response.status(404).json({ error: "Event not found" });
+    return response.status(404).json({ message: "Event not found" });
   }
 
   const validationError = validateEvent(request.body, { requireId: false });
 
   if (validationError) {
-    return response.status(400).json({ error: validationError });
+    return response.status(400).json({ message: validationError });
   }
 
   Object.assign(event, {
@@ -172,7 +175,10 @@ app.put("/events/:id", (request, response) => {
     seatsLeft: request.body.seatsLeft,
   });
 
-  response.json(event);
+  response.json({
+    message: "Event updated successfully",
+    event,
+  });
 });
 
 app.delete("/events/:id", (request, response) => {
@@ -181,38 +187,49 @@ app.delete("/events/:id", (request, response) => {
   );
 
   if (index === -1) {
-    return response.status(404).json({ error: "Event not found" });
+    return response.status(404).json({ message: "Event not found" });
   }
 
   const [deletedEvent] = events.splice(index, 1);
-  response.json(deletedEvent);
+  response.json({
+    message: "Event deleted successfully",
+    event: deletedEvent,
+  });
 });
 
 app.post("/events/:id/register", (request, response) => {
   const event = findEvent(request.params.id);
 
   if (!event) {
-    return response.status(404).json({ error: "Event not found" });
+    return response.status(404).json({ message: "Event not found" });
   }
 
   if (event.seatsLeft === 0) {
-    return response.status(400).json({ error: "No seats available" });
+    return response.status(400).json({ message: "No seats available" });
   }
 
   event.seatsLeft -= 1;
-  response.json(event);
+  response.json({
+    message: "Registration successful",
+    event,
+  });
 });
 
 app.use((request, response) => {
-  response.status(404).json({ error: "Route not found" });
+  response.status(404).json({ message: "Route not found" });
 });
 
 app.use((error, request, response, next) => {
   if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
-    return response.status(400).json({ error: "Invalid JSON" });
+    return response.status(400).json({ message: "Invalid JSON" });
   }
 
-  next(error);
+  if (response.headersSent) {
+    return next(error);
+  }
+
+  console.error(error);
+  response.status(500).json({ message: "Internal server error" });
 });
 
 export { app, events };
