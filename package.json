@@ -2,9 +2,11 @@
   "name": "mt-2-lab-exam",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "expressApp.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node expressApp.js",
+    "dev": "node --watch expressApp.js",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
