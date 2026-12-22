@@ -1,7 +1,7 @@
 {
-  "name": "mt-2-lab-exam",
+  "name": "mt2-labexam",
   "version": "1.0.0",
-  "description": "",
+  "description": "Express event management API and MongoDB lab queries",
   "main": "expressApp.js",
   "scripts": {
     "start": "node expressApp.js",
