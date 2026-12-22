@@ -1,8 +1,6 @@
 # MT2-LABEXAM
 
-An event management API built with Express, plus MongoDB queries for the MT2 lab exercise.
-
-> The Set G PDF containing the exact six initial MongoDB event records was not provided. The six records in `events.mongodb.js` are examples; replace them with the PDF data before using them as the final assignment seed.
+An event management API built with Express and an independent MongoDB query exercise for MT2 Lab Examination, Set G.
 
 ## Requirements
 
@@ -58,8 +56,8 @@ Start `mongosh` connected to your MongoDB server, then run:
 load("events.mongodb.js")
 ```
 
-The script selects `eventsDB`, inserts six initial records, and runs Q5–Q9 in order. Run it once against an empty `eventsDB.events` collection. Replace its example seed records with the six exact Set G PDF records first.
+The script selects `eventsDB`, inserts the six Set G records, then runs Q5–Q9 in order. Run it once against an empty `eventsDB.events` collection; rerunning the setup inserts duplicate event IDs.
 
 ## Screenshots
 
-Save screenshots of the server, browser pages, Postman success/error requests, and MongoDB Q5–Q9 output in `screenshots/`. No evidence screenshots are included yet; capture them from your own running server, Postman, and MongoDB session.
+Save screenshots of the server, browser pages, Postman success/error requests, and MongoDB Q5–Q9 output in `screenshots/`.
