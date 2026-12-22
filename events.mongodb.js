@@ -1,5 +1,4 @@
 // Run once in mongosh against an empty eventsDB.events collection.
-// Replace the six example seed records with the Set G PDF records.
 (() => {
   const events = db.getSiblingDB("eventsDB").events;
 
@@ -16,43 +15,43 @@
       },
       {
         id: 2,
-        name: "Startup Pitch",
-        club: "Entrepreneurship Cell",
-        category: "Business",
-        fee: 150,
-        seatsLeft: 20,
-      },
-      {
-        id: 3,
-        name: "Cultural Night",
-        club: "Cultural Club",
+        name: "Photography Walk",
+        club: "Photo Club",
         category: "Cultural",
         fee: 100,
-        seatsLeft: 50,
-      },
-      {
-        id: 4,
-        name: "AI for Everyone",
-        club: "Innovation Club",
-        category: "Technical",
-        fee: 250,
-        seatsLeft: 15,
-      },
-      {
-        id: 5,
-        name: "Business Strategy",
-        club: "Commerce Club",
-        category: "Business",
-        fee: 300,
         seatsLeft: 0,
       },
       {
-        id: 6,
-        name: "Folk Dance",
-        club: "Cultural Club",
-        category: "Cultural",
-        fee: 80,
+        id: 3,
+        name: "24-Hour Hackathon",
+        club: "Coding Club",
+        category: "Technical",
+        fee: 300,
         seatsLeft: 12,
+      },
+      {
+        id: 4,
+        name: "Classical Dance Night",
+        club: "Dance Club",
+        category: "Cultural",
+        fee: 150,
+        seatsLeft: 40,
+      },
+      {
+        id: 5,
+        name: "Startup Pitch",
+        club: "E-Cell",
+        category: "Business",
+        fee: 250,
+        seatsLeft: 8,
+      },
+      {
+        id: 6,
+        name: "Quiz Mania",
+        club: "Quiz Club",
+        category: "General",
+        fee: 50,
+        seatsLeft: 0,
       },
     ]),
   );
@@ -68,13 +67,16 @@
       seatsLeft: 25,
     }),
   );
-  print("Q5: Technical events");
+  print("Q5: Display all Technical events");
   printjson(events.find({ category: "Technical" }).toArray());
 
-  print("Q6: Events with fee between 100 and 250");
+  print("Q6: Events with fees from 100 to 250, inclusive");
   printjson(
     events
-      .find({ fee: { $gt: 100, $lt: 250 } }, { _id: 0, name: 1, fee: 1 })
+      .find(
+        { fee: { $gte: 100, $lte: 250 } },
+        { _id: 0, name: 1, fee: 1 },
+      )
       .toArray(),
   );
 
@@ -96,22 +98,15 @@
       { $inc: { fee: 25 } },
     ),
   );
-  print("Q8: Add featured tag to event ID 1");
+  print("Q8: Add featured tag to event ID 1 without duplicates");
   printjson(
     events.updateOne(
       { id: 1 },
       { $addToSet: { tags: "featured" } },
     ),
   );
-  print("Q8: Verify updates");
-  printjson(
-    events.find(
-      { $or: [{ category: "Cultural" }, { id: 1 }] },
-      { _id: 0 },
-    ).toArray(),
-  );
 
-  print("Q9: Bulk write");
+  print("Q9: Bulk write end-of-day updates");
   printjson(
     events.bulkWrite([
       {
@@ -135,16 +130,7 @@
       {
         updateOne: {
           filter: { id: 12 },
-          update: {
-            $setOnInsert: {
-              id: 12,
-              name: "Business Networking",
-              club: "Commerce Club",
-              category: "Business",
-              fee: 120,
-              seatsLeft: 10,
-            },
-          },
+          update: { $set: { fee: 120 } },
           upsert: true,
         },
       },
